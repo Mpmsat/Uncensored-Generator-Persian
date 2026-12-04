@@ -37,6 +37,7 @@ jobs:
             --exclude='README.md' \
             /tmp/upstream/ ./
           cp /tmp/README.fa.md README.md
+          cp /tmp/upstream/README.md README.en.md
           cp /tmp/index.fa.html web/index.html
           cp -a /tmp/colab ./colab
 
