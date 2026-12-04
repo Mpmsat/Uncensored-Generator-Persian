@@ -1,0 +1,19 @@
+# Зависимости ядра (библиотека comfy из ComfyUI 0.37.0 + GGUF-загрузчик) и нашего сервера.
+# PyTorch ставится отдельной строкой в install.sh (torch torchvision), тут не дублируется.
+numpy
+pillow
+safetensors
+einops
+transformers
+tokenizers
+sentencepiece
+scipy
+psutil
+tqdm
+torchsde
+pyyaml
+gguf
+typing_extensions
+comfy-aimdo
+comfy-kitchen
+aiohttp

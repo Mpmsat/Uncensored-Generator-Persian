@@ -1,0 +1,20 @@
+# Models (~15 GB, downloaded by ./download_models.sh)
+models/
+# Generated images and uploaded photos
+output/
+input/
+# Runtime
+logs/
+.server.pid
+.comfyui.pid
+# Python
+.venv/
+__pycache__/
+*.pyc
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+.claude/
+# Local scratch
+*.aria2
