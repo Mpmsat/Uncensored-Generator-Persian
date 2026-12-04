@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uncensored Generator</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--border:#2a2f3a;--text:#e6e8ee;--muted:#8b93a7;--accent:#7c9cff;--danger:#ff6b6b;--ok:#5ad19a}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{display:grid;grid-template-columns:440px 1fr;min-height:100vh}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--border)}}
+.side{padding:20px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;gap:14px}
+.main{padding:20px}
+h1{font-size:18px;margin:0 0 2px;font-weight:650}
+.sub{color:var(--muted);font-size:13px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.lang{flex:0 0 auto}
+.lang button{padding:4px 9px;font-size:12px}
+textarea{width:100%;min-height:120px;resize:vertical;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:12px;font:inherit}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent)}
+label.f{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+select,input[type=text],input[type=number]{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;width:100%}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg button{background:transparent;color:var(--muted);border:0;padding:8px 12px;cursor:pointer;font:inherit}
+.seg button.on{background:var(--accent);color:#0b0d12;font-weight:600}
+.drop{border:1.5px dashed var(--border);border-radius:10px;padding:14px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
+.drop.over{border-color:var(--accent);color:var(--text);background:rgba(124,156,255,.06)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumb{position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;font-size:12px;line-height:20px;padding:0}
+.go{width:100%;padding:14px;border:0;border-radius:10px;background:var(--accent);color:#0b0d12;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.go:disabled{opacity:.5;cursor:default}
+.go.stop{background:var(--danger);color:#fff}
+.status{font-size:13px;color:var(--muted);min-height:18px}
+.bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+details{border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+summary{cursor:pointer;color:var(--muted);font-size:13px}
+details .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.grid-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.card img{width:100%;display:block;background:#000;cursor:zoom-in}
+.card .meta{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;font-size:12px;color:var(--muted);gap:8px;flex-wrap:wrap}
+.card .meta a,.card .meta button{color:var(--accent);background:none;border:0;cursor:pointer;font:inherit;font-size:12px;text-decoration:none;padding:0}
+.preview{margin-bottom:14px}
+.preview img{max-width:100%;max-height:340px;border-radius:10px;border:1px solid var(--border)}
+.err{color:var(--danger);white-space:pre-wrap;font-size:13px}
+.foot{font-size:12px;color:var(--muted);margin-top:auto;padding-top:10px;border-top:1px solid var(--border);line-height:1.6}
+.foot a{color:var(--muted)}
+.empty{color:var(--muted);font-size:14px;padding:40px 0;text-align:center}
+.reshead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:var(--muted);font-size:13px}
+.reshead button{background:transparent;color:var(--danger);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-size:13px}
+.reshead button:hover{border-color:var(--danger)}
+.card .meta button.del{color:var(--danger)}
+.thumbs .clr{font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer;align-self:center;padding:0 4px}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.93);display:none;align-items:center;justify-content:center;z-index:10;cursor:zoom-out}
+.lightbox.on{display:flex}
+.lightbox img{max-width:96vw;max-height:96vh}
+kbd{font:12px ui-monospace,Menlo,monospace;background:var(--panel2);border:1px solid var(--border);border-radius:4px;padding:1px 5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side">
+    <div class="head">
+      <div><h1 data-i18n="appName">Uncensored Generator</h1><div class="sub" data-i18n="tagline"></div></div>
+      <div class="seg lang" id="lang"></div>
+    </div>
+    <div>
+      <label class="f" id="promptLabel"></label>
+      <textarea id="prompt" data-i18n-ph="promptPh"></textarea>
+    </div>
+    <div>
+      <label class="f"><span data-i18n="photosLabel"></span> <span class="sub" data-i18n="photosHint"></span></label>
+      <div class="drop" id="drop" data-i18n="dropZone"></div>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+    <div class="row">
+      <div style="flex:1 1 180px"><label class="f" data-i18n="sizeLabel"></label><select id="size"></select></div>
+      <div><label class="f" data-i18n="stepsLabel"></label><div class="seg" id="steps"></div></div>
+      <div><label class="f" data-i18n="countLabel"></label><div class="seg" id="count"></div></div>
+    </div>
+    <details>
+      <summary data-i18n="advanced"></summary>
+      <div class="grid">
+        <div><label class="f" data-i18n="negativeLabel"></label><input type="text" id="negative" data-i18n-ph="negativePh"></div>
+        <div><label class="f" data-i18n="cfgLabel"></label><input type="number" id="cfg" value="1" step="0.5" min="1" max="10"></div>
+        <div><label class="f" data-i18n="seedLabel"></label><input type="number" id="seed" data-i18n-ph="seedPh"></div>
+        <div><label class="f" data-i18n="resolutionLabel"></label><input type="number" id="resolution" value="1024" step="32" min="512" max="2048"></div>
+      </div>
+    </details>
+    <button class="go" id="go"></button>
+    <div class="status" id="status"></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="err" id="err"></div>
+    <div class="foot" id="foot" data-i18n="connecting"></div>
+  </aside>
+  <main class="main">
+    <div class="preview" id="preview" hidden><img id="previewImg" alt="preview"></div>
+    <div class="reshead" id="reshead" hidden><span id="rescount"></span><button id="wipe" data-i18n="wipe" data-i18n-title="wipeTitle"></button></div>
+    <div class="grid-res" id="results"></div>
+    <div class="empty" id="empty"></div>
+  </main>
+</div>
+<div class="lightbox" id="lightbox"><img id="lightboxImg" alt=""></div>
+<script>
+const $ = id => document.getElementById(id);
+
+// --- переводы: английский по умолчанию, выбор языка живёт в localStorage["lang"] ---
+const I18N = {
+  en: {
+    docTitle: 'Uncensored Generator',
+    appName: 'Uncensored Generator',
+    tagline: 'Qwen-Image 2.1 · text to image & photo editing, offline on your Mac',
+    promptDraw: 'What to draw', promptEdit: 'What to do with the photo',
+    promptPh: 'a red fox on a mossy rock in a foggy forest at dawn, cinematic light',
+    photosLabel: 'Input photos', photosHint: '(optional, up to 16)',
+    dropZone: 'Drag photos here or click', thumbRemove: 'remove', removeAll: 'remove all',
+    sizeLabel: 'Size', stepsLabel: 'Steps', countLabel: 'Count', advanced: 'Advanced',
+    negativeLabel: 'Negative (works when CFG > 1)', negativePh: 'blurry, text, watermark',
+    cfgLabel: 'CFG', seedLabel: 'Seed (empty = random)', seedPh: 'random',
+    resolutionLabel: 'Shrink photos to, px',
+    generate: 'Generate', stop: 'Stop',
+    wipe: 'Wipe all', wipeTitle: 'Delete every image in output/ and every uploaded photo in input/',
+    wipeConfirm: 'Delete ALL images from output/ and ALL uploaded photos from input/? This cannot be undone.',
+    results: 'Results: {n}',
+    empty: 'Nothing here yet. Write what to draw and press «Generate» (<kbd>⌘</kbd>+<kbd>Enter</kbd>).',
+    sizeSquare: '1024 × 1024 · square', size169: '1344 × 768 · 16:9', size916: '768 × 1344 · 9:16',
+    size43: '1152 × 896 · 4:3', size34: '896 × 1152 · 3:4', sizeBig: '1536 × 1536 · large, slow',
+    sizePhoto: 'same as photo (recommended)',
+    stage_unet: 'Loading the model…', stage_clip: 'Loading the text encoder…', stage_vae: 'Loading the VAE…',
+    stage_warmup: 'Warming up…', stage_load_models: 'Loading models…', stage_encode: 'Reading the prompt and photos…',
+    stage_sample: 'Drawing…', stage_decode: 'Assembling the image…', stage_save: 'Saving…',
+    statusLoading: 'Loading models… {stage} You can press «Generate» already — jobs will queue up.',
+    statusWaiting: 'Waiting…', statusQueuedN: 'In queue: {n}. Waiting…', statusStarting: 'Starting…',
+    statusStep: 'Step {i} of {n}', statusStepQueue: 'Step {i} of {n} · {r} more queued', statusLeft: 'Left: {n}',
+    statusDone: 'Done', statusStopping: 'Stopping…', statusStopped: 'Stopped',
+    statusLost: 'Lost the connection to the server, reconnecting…',
+    statusUploading: 'Uploading {name}…', statusWiped: 'Wiped: results {out}, photos {inp}',
+    statusGenerating: 'Generating…', statusInQueue: 'In queue: {n}',
+    cardSeed: 'seed {n}', cardRepeat: 'repeat', cardOpen: 'open', cardDownload: 'download',
+    cardDelete: 'delete', cardDeleting: 'deleting…', cardDeleteTitle: 'Delete the file from disk',
+    cardSeconds: '{n} s',
+    errDelete: 'Could not delete the file: ', errUpload: 'Could not upload the photo: ',
+    errWipe: 'Could not wipe: ', errList: 'Could not load the image list: ',
+    errServer: 'The server is not responding: ', errStatus: 'The server answered {code}',
+    hintIncomplete: '\nThe model file is not fully downloaded. Wait for ./download_models.sh to finish, then restart ./start.command',
+    hintOOM: '\nOut of memory: close other apps, use a smaller size, or restart ./start.command --disable-smart-memory',
+    connecting: 'Connecting to the server…',
+    footModel: 'Model', footEncoder: 'Encoder', footVae: 'VAE', footDevice: 'Device',
+    footCore: 'core {v}', footOutput: 'images are saved to output/',
+    footMock: 'mock engine (images are not real)',
+    footBrand: 'Uncensored Generator · engine: comfy core',
+  },
+  ru: {
+    docTitle: 'Uncensored Generator',
+    appName: 'Uncensored Generator',
+    tagline: 'Qwen-Image 2.1 · текст в картинку и редактирование фото, офлайн на твоём Mac',
+    promptDraw: 'Что нарисовать', promptEdit: 'Что сделать с фото',
+    promptPh: 'рыжая лиса на замшелом камне в туманном лесу на рассвете, кинематографичный свет',
+    photosLabel: 'Фото на вход', photosHint: '(необязательно, до 16)',
+    dropZone: 'Перетащи фото сюда или нажми', thumbRemove: 'убрать', removeAll: 'убрать все',
+    sizeLabel: 'Размер', stepsLabel: 'Шаги', countLabel: 'Штук', advanced: 'Дополнительно',
+    negativeLabel: 'Негатив (работает при CFG > 1)', negativePh: 'blurry, text, watermark',
+    cfgLabel: 'CFG', seedLabel: 'Сид (пусто = случайный)', seedPh: 'случайный',
+    resolutionLabel: 'Ужимать фото до, px',
+    generate: 'Сгенерировать', stop: 'Стоп',
+    wipe: 'Стереть всё', wipeTitle: 'Удалить все картинки из output/ и все загруженные фото из input/',
+    wipeConfirm: 'Удалить ВСЕ картинки из output/ и ВСЕ загруженные фото из input/? Это необратимо.',
+    results: 'Результатов: {n}',
+    empty: 'Пока пусто. Напиши, что нарисовать, и нажми «Сгенерировать» (<kbd>⌘</kbd>+<kbd>Enter</kbd>).',
+    sizeSquare: '1024 × 1024 · квадрат', size169: '1344 × 768 · 16:9', size916: '768 × 1344 · 9:16',
+    size43: '1152 × 896 · 4:3', size34: '896 × 1152 · 3:4', sizeBig: '1536 × 1536 · крупно, медленно',
+    sizePhoto: 'как у фото (рекомендуется)',
+    stage_unet: 'Загружаю модель…', stage_clip: 'Загружаю текст-энкодер…', stage_vae: 'Загружаю VAE…',
+    stage_warmup: 'Прогреваю модели…', stage_load_models: 'Загружаю модели…', stage_encode: 'Читаю промпт и фото…',
+    stage_sample: 'Рисую…', stage_decode: 'Собираю картинку…', stage_save: 'Сохраняю…',
+    statusLoading: 'Загружаю модели… {stage} Можно уже нажимать «Сгенерировать» — задачи встанут в очередь.',
+    statusWaiting: 'Жду…', statusQueuedN: 'В очереди: {n}. Жду…', statusStarting: 'Начинаю…',
+    statusStep: 'Шаг {i} из {n}', statusStepQueue: 'Шаг {i} из {n} · в очереди ещё {r}', statusLeft: 'Осталось: {n}',
+    statusDone: 'Готово', statusStopping: 'Останавливаю…', statusStopped: 'Остановлено',
+    statusLost: 'Связь с сервером потеряна, переподключаюсь…',
+    statusUploading: 'Загружаю {name}…', statusWiped: 'Стёрто: результатов {out}, фото {inp}',
+    statusGenerating: 'Идёт генерация…', statusInQueue: 'В очереди: {n}',
+    cardSeed: 'сид {n}', cardRepeat: 'повторить', cardOpen: 'открыть', cardDownload: 'скачать',
+    cardDelete: 'удалить', cardDeleting: 'удаляю…', cardDeleteTitle: 'Удалить файл с диска',
+    cardSeconds: '{n} c',
+    errDelete: 'Не удалось удалить файл: ', errUpload: 'Не удалось загрузить фото: ',
+    errWipe: 'Не удалось стереть: ', errList: 'Не удалось получить список картинок: ',
+    errServer: 'Сервер не отвечает: ', errStatus: 'сервер ответил {code}',
+    hintIncomplete: '\nФайл модели не докачан. Дождись окончания ./download_models.sh и перезапусти ./start.command',
+    hintOOM: '\nНе хватило памяти: закрой лишние программы, уменьши размер, или перезапусти ./start.command --disable-smart-memory',
+    connecting: 'Подключаюсь к серверу…',
+    footModel: 'Модель', footEncoder: 'Энкодер', footVae: 'VAE', footDevice: 'Устройство',
+    footCore: 'ядро {v}', footOutput: 'картинки лежат в папке output/',
+    footMock: 'мок-движок (картинки не настоящие)',
+    footBrand: 'Uncensored Generator · engine: comfy core',
+  },
+  fa: {
+    docTitle: "تولیدگر تصویر",
+    appName: "تولیدگر تصویر",
+    tagline: "Qwen-Image 2.1 · تولید تصویر و ویرایش عکس",
+    promptDraw: "چه تصویری بسازیم؟",
+    promptEdit: "روی عکس چه تغییری انجام شود؟",
+    promptPh: "روباهی سرخ در جنگلی مه‌آلود هنگام سپیده‌دم، نور سینمایی",
+    photosLabel: "عکس‌های ورودی",
+    photosHint: "(اختیاری، حداکثر ۱۶ عکس)",
+    dropZone: "عکس‌ها را اینجا بکشید یا کلیک کنید",
+    thumbRemove: "حذف",
+    removeAll: "حذف همه",
+    sizeLabel: "اندازه",
+    stepsLabel: "مراحل",
+    countLabel: "تعداد",
+    advanced: "تنظیمات پیشرفته",
+    negativeLabel: "پرامپت منفی (فقط وقتی CFG بزرگ‌تر از ۱ باشد)",
+    negativePh: "تاری، نوشته، واترمارک",
+    cfgLabel: "CFG",
+    seedLabel: "Seed (خالی = تصادفی)",
+    seedPh: "تصادفی",
+    resolutionLabel: "تغییر اندازه عکس‌ها تا، پیکسل",
+    generate: "تولید تصویر",
+    stop: "توقف",
+    wipe: "پاک کردن همه",
+    wipeTitle: "حذف همه تصاویر پوشه output/ و عکس‌های پوشه input/",
+    wipeConfirm: "همه تصاویر و عکس‌های ورودی حذف شوند؟ این کار برگشت‌پذیر نیست.",
+    results: "نتایج: {n}",
+    empty: "هنوز تصویری وجود ندارد. توضیح تصویر را بنویسید و دکمه «تولید تصویر» را بزنید.",
+    sizeSquare: "۱۰۲۴ × ۱۰۲۴ · مربع",
+    size169: "۱۳۴۴ × ۷۶۸ · ۱۶:۹",
+    size916: "۷۶۸ × ۱۳۴۴ · ۹:۱۶",
+    size43: "۱۱۵۲ × ۸۹۶ · ۴:۳",
+    size34: "۸۹۶ × ۱۱۵۲ · ۳:۴",
+    sizeBig: "۱۵۳۶ × ۱۵۳۶ · بزرگ و کند",
+    sizePhoto: "هم‌اندازه عکس (پیشنهادی)",
+    stage_unet: "در حال بارگذاری مدل…",
+    stage_clip: "در حال بارگذاری رمزگذار متن…",
+    stage_vae: "در حال بارگذاری VAE…",
+    stage_warmup: "در حال آماده‌سازی…",
+    stage_load_models: "در حال بارگذاری مدل‌ها…",
+    stage_encode: "در حال پردازش متن و عکس‌ها…",
+    stage_sample: "در حال تولید تصویر…",
+    stage_decode: "در حال ساخت تصویر نهایی…",
+    stage_save: "در حال ذخیره…",
+    statusLoading: "در حال بارگذاری مدل‌ها… {stage} می‌توانید درخواست تولید را ثبت کنید؛ در صف قرار می‌گیرد.",
+    statusWaiting: "در انتظار…",
+    statusQueuedN: "تعداد در صف: {n}. در انتظار…",
+    statusStarting: "در حال شروع…",
+    statusStep: "مرحله {i} از {n}",
+    statusStepQueue: "مرحله {i} از {n} · {r} درخواست دیگر در صف",
+    statusLeft: "زمان باقی‌مانده: {n}",
+    statusDone: "انجام شد",
+    statusStopping: "در حال توقف…",
+    statusStopped: "متوقف شد",
+    statusLost: "ارتباط با سرور قطع شد؛ تلاش برای اتصال مجدد…",
+    statusUploading: "در حال بارگذاری {name}…",
+    statusWiped: "پاک شد: {out} نتیجه و {inp} عکس",
+    statusGenerating: "در حال تولید…",
+    statusInQueue: "در صف: {n}",
+    cardSeed: "بذر {n}",
+    cardRepeat: "تکرار",
+    cardOpen: "باز کردن",
+    cardDownload: "دریافت",
+    cardDelete: "حذف",
+    cardDeleting: "در حال حذف…",
+    cardDeleteTitle: "حذف فایل از دیسک",
+    cardSeconds: "{n} ثانیه",
+    errDelete: "حذف فایل ممکن نشد: ",
+    errUpload: "بارگذاری عکس ممکن نشد: ",
+    errWipe: "پاک‌سازی انجام نشد: ",
+    errList: "دریافت فهرست تصاویر ممکن نشد: ",
+    errServer: "سرور پاسخ نمی‌دهد: ",
+    errStatus: "پاسخ سرور: {code}",
+    hintIncomplete: "\nفایل مدل کامل دانلود نشده است؛ دریافت مدل‌ها را کامل کنید و سرور را دوباره اجرا کنید.",
+    hintOOM: "\nحافظه کافی نیست؛ اندازه تصویر را کاهش دهید یا برنامه‌های دیگر را ببندید.",
+    connecting: "در حال اتصال به سرور…",
+    footModel: "مدل",
+    footEncoder: "رمزگذار",
+    footVae: "VAE",
+    footDevice: "دستگاه",
+    footCore: "هسته {v}",
+    footOutput: "تصاویر در پوشه output/ ذخیره می‌شوند",
+    footMock: "موتور آزمایشی (تصاویر واقعی نیستند)",
+    footBrand: "Uncensored Generator · موتور: هسته Comfy",
+  },
+};
+let LANG = 'en';
+try { const saved = localStorage.getItem('lang'); if (saved && I18N[saved]) LANG = saved; } catch (e) {}
+function t(key, vars) {
+  let s = (I18N[LANG] || I18N.en)[key];
+  if (s === undefined) s = I18N.en[key] !== undefined ? I18N.en[key] : key;
+  if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
+  return s;
+}
+const SIZES = [
+  ['1024x1024', 'sizeSquare'], ['1344x768', 'size169'], ['768x1344', 'size916'],
+  ['1152x896', 'size43'], ['896x1152', 'size34'], ['1536x1536', 'sizeBig'],
+];
+
+const state = {images: [], running: false, jobs: new Map(), status: null, ws: null, wsOpen: false,
+               items: [], wasLoading: false, statusKey: null};
+const shown = new Set();   // имена файлов, которые уже в галерее
+
+function seg(id, values, def) {
+  const el = $(id); el.innerHTML = '';
+  values.forEach(v => {
+    const b = document.createElement('button'); b.textContent = v; b.dataset.v = v;
+    if (v == def) b.classList.add('on');
+    b.onclick = () => { [...el.children].forEach(c => c.classList.remove('on')); b.classList.add('on'); };
+    el.appendChild(b);
+  });
+}
+const segVal = id => $(id).querySelector('.on').dataset.v;
+seg('steps', [20, 25, 40], 25); seg('count', [1, 2, 4], 1);
+
+// переключатель языка
+['en', 'ru', 'fa'].forEach(code => {
+  const b = document.createElement('button');
+  b.textContent = code.toUpperCase(); b.dataset.v = code;
+  b.onclick = () => setLang(code);
+  $('lang').appendChild(b);
+});
+function setLang(code) {
+  LANG = I18N[code] ? code : 'en';
+  try { localStorage.setItem('lang', LANG); } catch (e) {}
+  applyLang();
+}
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.title = t('docTitle');
+  [...$('lang').children].forEach(b => b.classList.toggle('on', b.dataset.v === LANG));
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  $('empty').innerHTML = t('empty');
+  $('promptLabel').textContent = state.images.length ? t('promptEdit') : t('promptDraw');
+  $('go').textContent = state.running ? t('stop') : t('generate');
+  fillSizes();
+  renderThumbs();
+  renderGallery();
+  if (state.status) applyFoot(state.status);
+  if (state.statusKey) setStatus(state.statusKey[0], state.statusKey[1]);   // перерисовать текущий статус
+}
+
+let hadImages = false;
+function fillSizes() {
+  const s = $('size'); const prev = s.value; s.innerHTML = '';
+  const has = state.images.length > 0;
+  if (has) { const o = document.createElement('option'); o.value = 'photo'; o.textContent = t('sizePhoto'); s.appendChild(o); }
+  SIZES.forEach(([v, key]) => { const o = document.createElement('option'); o.value = v; o.textContent = t(key); s.appendChild(o); });
+  if (has && !hadImages) s.value = 'photo';
+  else if (!has) s.value = (prev && prev !== 'photo') ? prev : '1024x1024';
+  else s.value = [...s.options].some(o => o.value === prev) ? prev : 'photo';
+  hadImages = has;
+  $('promptLabel').textContent = has ? t('promptEdit') : t('promptDraw');
+}
+
+// статус храним ключом, чтобы перерисовать его при смене языка
+function setStatus(key, vars) {
+  state.statusKey = key ? [key, vars] : null;
+  $('status').textContent = key ? t(key, vars) : '';
+}
+const setBar = f => { $('bar').style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%'; };
+function setRunning(on) {
+  state.running = on; const b = $('go');
+  b.textContent = on ? t('stop') : t('generate'); b.classList.toggle('stop', on);
+  if (!on) { setBar(0); $('preview').hidden = true; }
+}
+function showErr(msg) {
+  msg = typeof msg === 'string' ? msg : (msg && (msg.error || msg.message)) || JSON.stringify(msg);
+  msg = String(msg);
+  const low = msg.toLowerCase();
+  if (low.includes('incomplete metadata') || low.includes('not fully covered')) msg += t('hintIncomplete');
+  else if (low.includes('out of memory') || low.includes('mps backend out of memory')) msg += t('hintOOM');
+  $('err').textContent = msg.slice(0, 800);
+}
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)};
+  const r = await fetch(path, opt);
+  let j = null; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error((j && j.error) || t('errStatus', {code: r.status}));
+  return j;
+}
+
+// --- статус сервера ---------------------------------------------------------
+function applyFoot(s) {
+  const m = s.models || {};
+  const dev = s.mock ? t('footMock') : (s.device || '?');
+  $('foot').innerHTML =
+    `${t('footModel')}: ${m.unet || '—'}<br>${t('footEncoder')}: ${m.clip || '—'}<br>${t('footVae')}: ${m.vae || '—'}<br>` +
+    `${t('footDevice')}: ${dev} · ${t('footCore', {v: s.version || '?'})} · ${t('footOutput')}<br>${t('footBrand')}`;
+}
+function applyStatus(s) {
+  state.status = s;
+  applyFoot(s);
+  if (s.error) showErr(s.error);
+  // очередь и текущая задача переживают перезагрузку страницы
+  const live = [];
+  (s.queue || []).forEach(j => { if (!state.jobs.has(j.id)) state.jobs.set(j.id, {seed: j.seed}); live.push(j.id); });
+  if (s.current) { if (!state.jobs.has(s.current.id)) state.jobs.set(s.current.id, {seed: s.current.seed}); live.push(s.current.id); }
+  if (live.length) {
+    setRunning(true);
+    if (s.current && s.current.total) setBar((s.current.step || 0) / s.current.total);
+  } else if (state.jobs.size === 0) {
+    setRunning(false);
+  }
+  if (s.loading) {
+    state.wasLoading = true;
+    setStatus('statusLoading', {stage: s.stage ? t('stage_' + s.stage) : ''});
+  } else if (live.length) {
+    if (s.current && s.current.stage) setStatus('stage_' + s.current.stage);
+    else if (s.current) setStatus('statusGenerating');
+    else setStatus('statusInQueue', {n: live.length});
+  } else if (!state.running && state.wasLoading) {
+    state.wasLoading = false;     // «Готово»/«Остановлено» не затираем, гасим только сообщение о загрузке
+    setStatus(null);
+  }
+}
+
+// --- генерация --------------------------------------------------------------
+function requestBody(count) {
+  const sizeV = $('size').value;
+  const photo = sizeV === 'photo' && state.images.length > 0;
+  const [w, h] = (photo ? '1024x1024' : sizeV).split('x').map(Number);
+  const seedRaw = $('seed').value;
+  return {
+    prompt: $('prompt').value.trim(),
+    negative: $('negative').value.trim(),
+    width: w, height: h, size_from_photo: photo,
+    steps: +segVal('steps'), cfg: +$('cfg').value || 1,
+    seed: seedRaw === '' ? null : +seedRaw,
+    count: count,
+    sampler: 'euler', scheduler: 'simple',
+    images: state.images.map(im => im.name),
+    resolution: +$('resolution').value || 1024,
+  };
+}
+
+async function go() {
+  if (state.running) {
+    setStatus('statusStopping');
+    try { await api('/api/cancel', {}); } catch (e) {}
+    return;
+  }
+  if (!$('prompt').value.trim()) { $('prompt').focus(); return; }
+  $('err').textContent = '';
+  const count = +segVal('count');
+  let res;
+  try { res = await api('/api/generate', requestBody(count)); }
+  catch (e) { showErr(e.message || String(e)); return; }
+  res.jobs.forEach(j => state.jobs.set(j.id, {seed: j.seed}));
+  setRunning(true);
+  setStatus(count > 1 ? 'statusQueuedN' : 'statusWaiting', {n: count});
+}
+$('go').onclick = go;
+$('prompt').addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') go(); });
+
+function finished(id) {
+  state.jobs.delete(id);
+  if (state.jobs.size === 0) { setRunning(false); setStatus('statusDone'); }
+  else setStatus('statusLeft', {n: state.jobs.size});
+}
+
+// --- результаты -------------------------------------------------------------
+const outUrl = filename => '/output/' + encodeURIComponent(filename);
+function updateResHead() {
+  const n = state.items.length;
+  $('reshead').hidden = n === 0; $('empty').hidden = n > 0;
+  $('rescount').textContent = n ? t('results', {n: n}) : '';
+}
+function makeCard(it) {
+  const url = outUrl(it.filename);
+  const seed = (it.seed === undefined || it.seed === null) ? null : it.seed;
+  const card = document.createElement('div'); card.className = 'card';
+  if (it.prompt) card.title = it.prompt + (it.seconds ? '\n(' + t('cardSeconds', {n: Math.round(it.seconds)}) + ')' : '');
+  card.innerHTML = `<img loading="lazy" src="${url}" alt=""><div class="meta">` +
+    `<span>${seed !== null ? t('cardSeed', {n: seed}) : ''}</span><span>` +
+    `${seed !== null ? '<button data-seed="' + seed + '">' + t('cardRepeat') + '</button> · ' : ''}` +
+    `<a href="${url}" target="_blank">${t('cardOpen')}</a> · <a href="${url}" download="${it.filename}">${t('cardDownload')}</a> · ` +
+    `<button class="del" title="${t('cardDeleteTitle')}">${t('cardDelete')}</button></span></div>`;
+  card.querySelector('img').onclick = () => { $('lightboxImg').src = url; $('lightbox').classList.add('on'); };
+  const rb = card.querySelector('button[data-seed]');
+  if (rb) rb.onclick = () => { $('seed').value = rb.dataset.seed; $('seed').scrollIntoView({block: 'nearest'}); };
+  card.querySelector('button.del').onclick = async e => {
+    e.target.disabled = true; e.target.textContent = t('cardDeleting');
+    try {
+      await api('/api/delete', {type: 'output', filename: it.filename});
+      shown.delete(it.filename);
+      state.items = state.items.filter(x => x.filename !== it.filename);
+      renderGallery();
+    } catch (err) {
+      e.target.disabled = false; e.target.textContent = t('cardDelete');
+      showErr(t('errDelete') + (err.message || err));
+    }
+  };
+  return card;
+}
+function renderGallery() {
+  const res = $('results'); res.innerHTML = '';
+  state.items.forEach(it => res.append(makeCard(it)));
+  updateResHead();
+}
+function addResult(it, prepend) {
+  if (!it || !it.filename || shown.has(it.filename)) return;
+  shown.add(it.filename);
+  if (prepend) { state.items.unshift(it); $('results').prepend(makeCard(it)); }
+  else { state.items.push(it); $('results').append(makeCard(it)); }
+  updateResHead();
+}
+async function loadGallery() {
+  try {
+    const j = await api('/api/images?limit=300');
+    (j.items || []).forEach(it => addResult(it, false));
+  } catch (e) { showErr(t('errList') + (e.message || e)); }
+}
+$('wipe').onclick = async () => {
+  if (!confirm(t('wipeConfirm'))) return;
+  let j;
+  try { j = await api('/api/delete_all', {output: true, input: true}); }
+  catch (e) { showErr(t('errWipe') + (e.message || e)); return; }
+  state.items = []; shown.clear(); renderGallery();
+  state.images.forEach(im => { if (im.url.startsWith('blob:')) URL.revokeObjectURL(im.url); });
+  state.images = []; renderThumbs(); fillSizes();
+  setStatus('statusWiped', {out: j.deleted.output, inp: j.deleted.input});
+};
+$('lightbox').onclick = () => $('lightbox').classList.remove('on');
+
+// --- живые события ----------------------------------------------------------
+function connectWS() {
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  state.ws = ws;
+  ws.onopen = () => { state.wsOpen = true; loadGallery(); };   // после обрыва догоняем галерею
+  ws.onmessage = ev => {
+    let msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
+    const mine = msg.id && state.jobs.has(msg.id);
+    switch (msg.type) {
+      case 'status': applyStatus(msg); break;
+      case 'queued': break;
+      case 'started': if (mine) setStatus('statusStarting'); break;
+      case 'stage': if (mine) setStatus('stage_' + msg.stage); break;
+      case 'progress':
+        if (!mine) break;
+        setBar(msg.step / msg.total);
+        if (state.jobs.size > 1) setStatus('statusStepQueue', {i: msg.step, n: msg.total, r: state.jobs.size - 1});
+        else setStatus('statusStep', {i: msg.step, n: msg.total});
+        if (msg.preview) { $('previewImg').src = msg.preview; $('preview').hidden = false; }
+        break;
+      case 'done': if (mine) { addResult(msg.image, true); finished(msg.id); } break;
+      case 'error': if (mine) { showErr(msg.message); finished(msg.id); } break;
+      case 'cancelled': if (mine) { finished(msg.id); setStatus('statusStopped'); } break;
+    }
+  };
+  ws.onclose = () => {
+    state.wsOpen = false; state.ws = null;
+    setStatus('statusLost');
+    setTimeout(connectWS, 2000);
+  };
+  ws.onerror = () => { try { ws.close(); } catch (e) {} };
+}
+
+// Запасной путь, если websocket не работает: раз в 3 с опрашиваем свои задачи.
+setInterval(async () => {
+  if (state.wsOpen || !state.jobs.size) return;
+  for (const id of [...state.jobs.keys()]) {
+    try {
+      const j = await api('/api/job/' + id);
+      if (j.state === 'running') { setBar((j.step || 0) / (j.total || 1)); setStatus('statusStep', {i: j.step, n: j.total}); }
+      else if (j.state === 'done') { addResult(j.image, true); finished(id); }
+      else if (j.state === 'error') { showErr(j.error || 'generation failed'); finished(id); }
+      else if (j.state === 'cancelled') finished(id);
+    } catch (e) {}
+  }
+}, 3000);
+
+// --- фото на вход -----------------------------------------------------------
+async function addFiles(files) {
+  for (const f of files) {
+    if (!f.type.startsWith('image/')) continue;
+    if (state.images.length >= 16) break;
+    const fd = new FormData(); fd.append('image', f, f.name);
+    setStatus('statusUploading', {name: f.name});
+    try {
+      const r = await fetch('/api/upload', {method: 'POST', body: fd});
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || t('errStatus', {code: r.status}));
+      state.images.push({name: j.name, url: URL.createObjectURL(f)});
+    } catch (e) { showErr(t('errUpload') + (e.message || e)); }
+  }
+  setStatus(null); renderThumbs(); fillSizes();
+}
+function dropInput(name) { api('/api/delete', {type: 'input', filename: name}).catch(() => {}); }
+function renderThumbs() {
+  const t_ = $('thumbs'); t_.innerHTML = '';
+  state.images.forEach((im, i) => {
+    const d = document.createElement('div'); d.className = 'thumb';
+    d.innerHTML = `<img src="${im.url}" alt=""><button title="${t('thumbRemove')}">×</button>`;
+    d.querySelector('button').onclick = () => {
+      const [gone] = state.images.splice(i, 1);
+      renderThumbs(); fillSizes();
+      if (gone.url.startsWith('blob:')) URL.revokeObjectURL(gone.url);
+      dropInput(gone.name);
+    };
+    t_.appendChild(d);
+  });
+  if (state.images.length > 1) {
+    const c = document.createElement('button'); c.className = 'clr'; c.textContent = t('removeAll');
+    c.onclick = () => {
+      const all = state.images.splice(0); renderThumbs(); fillSizes();
+      all.forEach(g => { if (g.url.startsWith('blob:')) URL.revokeObjectURL(g.url); dropInput(g.name); });
+    };
+    t_.appendChild(c);
+  }
+}
+const drop = $('drop');
+drop.onclick = () => $('file').click();
+$('file').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles([...e.dataTransfer.files]));
+document.addEventListener('paste', e => { const fs = [...(e.clipboardData || {}).files || []]; if (fs.length) addFiles(fs); });
+
+// --- старт ------------------------------------------------------------------
+applyLang();
+(async () => {
+  try { applyStatus(await api('/api/status')); }
+  catch (e) { $('foot').textContent = t('errServer') + (e.message || e); }
+  await loadGallery();
+  connectWS();
+})();
+</script>
+</body>
+</html>
