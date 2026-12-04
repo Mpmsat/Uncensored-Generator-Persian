@@ -1,0 +1,55 @@
+name: Import upstream source and keep Persian UI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upstream-import
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Persian repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Import complete upstream source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/Surfer-liner/uncensored_generator.git /tmp/upstream
+          cp README.md /tmp/README.fa.md
+          cp web/index.html /tmp/index.fa.html
+          cp -a colab /tmp/colab
+          cp /tmp/upstream/README.md README.en.md
+          rsync -a --delete \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='colab/' \
+            --exclude='README.md' \
+            /tmp/upstream/ ./
+          cp /tmp/README.fa.md README.md
+          cp /tmp/index.fa.html web/index.html
+          cp -a /tmp/colab ./colab
+
+      - name: Commit imported source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No upstream changes."
+            exit 0
+          fi
+          git commit -m "Import upstream source and preserve Persian localization [skip ci]"
+          git push origin HEAD:main
